@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.nailstudio.mapper.StaffMapper">
+    <select id="findByPhone" resultType="com.example.nailstudio.entity.Staff">
+        SELECT id, name, phone, password, role, status, create_time
+        FROM staff
+        WHERE phone = #{phone}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO staff (name, phone, password, role)
+        VALUES (#{name}, #{phone}, #{password}, #{role})
+    </insert>
+</mapper>
