@@ -3,6 +3,7 @@ package com.example.nailstudio.service;
 import com.example.nailstudio.entity.Staff;
 import com.example.nailstudio.exception.BusinessException;
 import com.example.nailstudio.mapper.StaffMapper;
+import com.example.nailstudio.vo.StaffVO;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -14,6 +15,17 @@ public class StaffService {
     public StaffService(StaffMapper staffMapper, PasswordEncoder passwordEncoder) {
         this.staffMapper = staffMapper;
         this.passwordEncoder = passwordEncoder;
+    }
+
+    private StaffVO toVO(Staff staff) {
+        StaffVO vo = new StaffVO();
+        vo.setId(staff.getId());
+        vo.setName(staff.getName());
+        vo.setPhone(staff.getPhone());
+        vo.setRole(staff.getRole());
+        vo.setStatus(staff.getStatus());
+        vo.setCreateTime(staff.getCreateTime());
+        return vo;
     }
 
     public Integer add(Staff staff) {
@@ -28,16 +40,14 @@ public class StaffService {
         return staff.getId();
     }
 
-    public Staff findByPhone(String phone) {
-        return staffMapper.findByPhone(phone);
-    }
-
-    /** 管理员查询员工，不存在则抛异常 */
-    public Staff getByPhone(String phone) {
+    /**
+     * 管理员查询员工，不存在则抛异常
+     */
+    public StaffVO getByPhone(String phone) {
         Staff staff = staffMapper.findByPhone(phone);
         if (staff == null) {
             throw new BusinessException("该手机号未注册");
         }
-        return staff;
+        return toVO(staff);
     }
 }

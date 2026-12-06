@@ -2,7 +2,7 @@ package com.example.nailstudio.controller;
 
 import com.example.nailstudio.common.Result;
 import com.example.nailstudio.entity.Staff;
-import com.example.nailstudio.exception.BusinessException;
+import com.example.nailstudio.vo.StaffVO;
 import com.example.nailstudio.service.StaffService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -25,7 +25,7 @@ public class StaffController {
 
     /** 根据手机号查询员工 */
     @GetMapping("/phone/{phone}")
-    public Result<Staff> findByPhone(@PathVariable("phone") String phone) {
+    public Result<StaffVO> findByPhone(@PathVariable("phone") String phone) {
         return Result.success(staffService.getByPhone(phone));
     }
 }
