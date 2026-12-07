@@ -27,6 +27,10 @@ public class Staff {
     @Pattern(regexp = "^(boss|employee)$", message = "角色只能是boss或employee")
     private String role;
 
+    /**
+     * 状态：1 = 正常，0 = 停用。
+     * 停用的员工不可登录、不参与排班，但保留历史数据。
+     */
     private Integer status;
 
     private LocalDateTime createTime;

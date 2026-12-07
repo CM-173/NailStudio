@@ -1,11 +1,15 @@
 package com.example.nailstudio.service;
 
+import com.example.nailstudio.dto.StaffUpdateDTO;
 import com.example.nailstudio.entity.Staff;
 import com.example.nailstudio.exception.BusinessException;
 import com.example.nailstudio.mapper.StaffMapper;
 import com.example.nailstudio.vo.StaffVO;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class StaffService {
@@ -30,7 +34,7 @@ public class StaffService {
 
     public Integer add(Staff staff) {
         if (staffMapper.findByPhone(staff.getPhone()) != null) {
-            throw new BusinessException("该手机号已存在！");
+            throw new BusinessException("该手机号已存在");
         }
         staff.setPassword(passwordEncoder.encode(staff.getPassword()));
         int rows = staffMapper.insert(staff);
@@ -49,5 +53,56 @@ public class StaffService {
             throw new BusinessException("该手机号未注册");
         }
         return toVO(staff);
+    }
+
+    /**
+     * 查询员工列表
+     */
+    public List<StaffVO> findAll() {
+        List<Staff> staffList = staffMapper.findAll();
+        List<StaffVO> staffVOList = new ArrayList<>();
+        for (Staff staff : staffList) {
+            StaffVO staffVO = toVO(staff);
+            staffVOList.add(staffVO);
+        }
+        return staffVOList;
+    }
+
+    /**
+     * 根据ID查询
+     */
+    public StaffVO findById(Integer id) {
+        Staff staff = staffMapper.findById(id);
+        if (staff == null) {
+            throw new BusinessException("该员工不存在");
+        }
+        return toVO(staff);
+    }
+
+    /**
+     * 修改员工信息，返回受影响行数
+     */
+    public void update(Integer id, StaffUpdateDTO dto) {
+        if (dto.getName() == null && dto.getPhone() == null && dto.getRole() == null && dto.getStatus() == null) {
+            throw new BusinessException("没有需要修改的字段");
+        }
+        Staff staff = staffMapper.findById(id);
+        if (staff == null) {
+            throw new BusinessException("该员工不存在");
+        }
+        if (dto.getPhone() != null) {
+            Staff exist = staffMapper.findByPhone(dto.getPhone());
+            if (exist != null && !exist.getId().equals(id)) {
+                throw new BusinessException("该手机号已被其他员工使用");
+            }
+        }
+        staff.setName(dto.getName());
+        staff.setPhone(dto.getPhone());
+        staff.setRole(dto.getRole());
+        staff.setStatus(dto.getStatus());
+        int rows = staffMapper.update(staff);
+        if (rows != 1) {
+            throw new IllegalStateException("update 影响行数异常：" + rows);
+        }
     }
 }

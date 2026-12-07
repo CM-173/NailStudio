@@ -14,4 +14,37 @@
         INSERT INTO staff (name, phone, password, role)
         VALUES (#{name}, #{phone}, #{password}, #{role})
     </insert>
+
+    <select id="findAll" resultType="com.example.nailstudio.entity.Staff">
+        SELECT id, name, phone, role, status, create_time
+        FROM staff
+    </select>
+
+    <select id="findById" resultType="com.example.nailstudio.entity.Staff">
+        SELECT id, name, phone, role, status, create_time
+        FROM staff
+        WHERE id = #{id}
+    </select>
+
+    <update id="update">
+        UPDATE staff
+        <set>
+            <if test="name == null and phone == null and role == null and status == null">
+                id = #{id},
+            </if>
+            <if test="name != null">
+                name = #{name},
+            </if>
+            <if test="phone != null">
+                phone = #{phone},
+            </if>
+            <if test="role != null">
+                role = #{role},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
 </mapper>

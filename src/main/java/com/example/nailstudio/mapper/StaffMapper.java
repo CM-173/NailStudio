@@ -4,6 +4,8 @@ import com.example.nailstudio.entity.Staff;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 @Mapper
 public interface StaffMapper {
 
@@ -16,4 +18,19 @@ public interface StaffMapper {
      * 新增员工，返回受影响行数
      */
     int insert(Staff staff);
+
+    /**
+     * 查询员工列表
+     */
+    List<Staff> findAll();
+
+    /**
+     * 根据ID查询
+     */
+    Staff findById(@Param("id") Integer id);
+
+    /**
+     * 修改员工信息，返回受影响行数
+     */
+    int update(Staff staff);
 }
