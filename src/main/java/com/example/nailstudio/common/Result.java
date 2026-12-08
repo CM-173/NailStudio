@@ -49,6 +49,17 @@ public class Result<T> {
         return result;
     }
 
+    /**
+     * 未认证（401）
+     */
+    public static <T> Result<T> unauthorized(String message) {
+        Result<T> result = new Result<>();
+        result.setCode(401);
+        result.setMessage(message);
+        result.setData(null);
+        return result;
+    }
+
     public Integer getCode() {
         return code;
     }

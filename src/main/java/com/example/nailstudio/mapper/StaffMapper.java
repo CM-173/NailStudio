@@ -33,4 +33,9 @@ public interface StaffMapper {
      * 修改员工信息，返回受影响行数
      */
     int update(Staff staff);
+
+    /**
+     * 初始密码修改，返回受影响行数
+     */
+    int updatePassword(@Param("id") Integer id, @Param("password") String password);
 }

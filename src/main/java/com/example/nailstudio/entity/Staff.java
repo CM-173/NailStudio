@@ -19,7 +19,6 @@ public class Staff {
     @Pattern(regexp = "^1[3-9]\\d{9}$", message = "手机号格式不正确")
     private String phone;
 
-    @NotBlank(message = "密码不能为空")
     @Size(min = 6, max = 20, message = "密码长度必须是6-20位")
     private String password;
 
@@ -34,6 +33,11 @@ public class Staff {
     private Integer status;
 
     private LocalDateTime createTime;
+
+    /**
+     * 是否需要修改密码：1 = 需要（仍在使用初始密码），0 = 已修改
+     */
+    private Integer needChangePassword;
 
     public Integer getId() {
         return id;
@@ -89,5 +93,13 @@ public class Staff {
 
     public void setCreateTime(LocalDateTime createTime) {
         this.createTime = createTime;
+    }
+
+    public Integer getNeedChangePassword() {
+        return needChangePassword;
+    }
+
+    public void setNeedChangePassword(Integer needChangePassword) {
+        this.needChangePassword = needChangePassword;
     }
 }

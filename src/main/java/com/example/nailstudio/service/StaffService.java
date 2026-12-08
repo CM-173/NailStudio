@@ -1,5 +1,6 @@
 package com.example.nailstudio.service;
 
+import com.example.nailstudio.constant.StaffConstants;
 import com.example.nailstudio.dto.StaffUpdateDTO;
 import com.example.nailstudio.entity.Staff;
 import com.example.nailstudio.exception.BusinessException;
@@ -36,7 +37,7 @@ public class StaffService {
         if (staffMapper.findByPhone(staff.getPhone()) != null) {
             throw new BusinessException("该手机号已存在");
         }
-        staff.setPassword(passwordEncoder.encode(staff.getPassword()));
+        staff.setPassword(passwordEncoder.encode(StaffConstants.INITIAL_PASSWORD));
         int rows = staffMapper.insert(staff);
         if (rows != 1) {
             throw new IllegalStateException("insert 影响行数异常：" + rows);
