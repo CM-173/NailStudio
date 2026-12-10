@@ -60,6 +60,17 @@ public class Result<T> {
         return result;
     }
 
+    /**
+     * 无权限（403）
+     */
+    public static <T> Result<T> forbidden(String message) {
+        Result<T> result = new Result<>();
+        result.setCode(403);
+        result.setMessage(message);
+        result.setData(null);
+        return result;
+    }
+
     public Integer getCode() {
         return code;
     }

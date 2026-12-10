@@ -1,5 +1,6 @@
 package com.example.nailstudio.controller;
 
+import com.example.nailstudio.annotation.RequireRole;
 import com.example.nailstudio.common.Result;
 import com.example.nailstudio.dto.StaffUpdateDTO;
 import com.example.nailstudio.entity.Staff;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@RequireRole("boss")
 @RestController
 @RequestMapping("/staff")
 public class StaffController {
@@ -56,8 +58,12 @@ public class StaffController {
      * 修改员工信息，返回受影响行数
      */
     @PutMapping("/{id}")
-    public Result<Void> update(@PathVariable("id") Integer id, @Valid @RequestBody StaffUpdateDTO dto) {
-        staffService.update(id, dto);
+    @RequireRole({"boss", "employee"})
+    public Result<Void> update(@PathVariable("id") Integer id,
+                               @RequestAttribute("staffId") Integer operatorId,
+                               @RequestAttribute("role") String operatorRole,
+                               @Valid @RequestBody StaffUpdateDTO dto) {
+        staffService.update(id, operatorId, operatorRole, dto);
         return Result.success(null);
     }
 }

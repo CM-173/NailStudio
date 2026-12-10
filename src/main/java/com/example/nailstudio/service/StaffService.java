@@ -83,7 +83,24 @@ public class StaffService {
     /**
      * 修改员工信息，返回受影响行数
      */
-    public void update(Integer id, StaffUpdateDTO dto) {
+    public void update(Integer id, Integer operatorId, String operatorRole, StaffUpdateDTO dto) {
+        boolean isBoss = "boss".equals(operatorRole);
+        boolean isSelf = operatorId.equals(id);
+
+        // 权限判断
+        if (!isBoss && !isSelf) {
+            throw new BusinessException("无权修改其他员工的信息");
+        }
+        if (!isBoss && dto.getRole() != null) {
+            throw new BusinessException("无权修改角色");
+        }
+        if (!isBoss && dto.getStatus() != null) {
+            throw new BusinessException("无权修改账号状态");
+        }
+        if (isSelf && dto.getStatus() != null && dto.getStatus() == 0) {
+            throw new BusinessException("不能停用自己的账号");
+        }
+
         if (dto.getName() == null && dto.getPhone() == null && dto.getRole() == null && dto.getStatus() == null) {
             throw new BusinessException("没有需要修改的字段");
         }
