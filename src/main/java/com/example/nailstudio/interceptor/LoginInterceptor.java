@@ -1,6 +1,8 @@
 package com.example.nailstudio.interceptor;
 
 import com.example.nailstudio.common.Result;
+import com.example.nailstudio.entity.Staff;
+import com.example.nailstudio.mapper.StaffMapper;
 import com.example.nailstudio.util.JwtUtil;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
@@ -17,10 +19,12 @@ public class LoginInterceptor implements HandlerInterceptor {
 
     private final JwtUtil jwtUtil;
     private final JsonMapper jsonMapper;
+    private final StaffMapper staffMapper;
 
-    public LoginInterceptor(JwtUtil jwtUtil, JsonMapper jsonMapper) {
+    public LoginInterceptor(JwtUtil jwtUtil, JsonMapper jsonMapper, StaffMapper staffMapper) {
         this.jwtUtil = jwtUtil;
         this.jsonMapper = jsonMapper;
+        this.staffMapper = staffMapper;
     }
 
     private boolean reject(HttpServletResponse response) throws IOException {
@@ -43,7 +47,12 @@ public class LoginInterceptor implements HandlerInterceptor {
         }
         try {
             Claims claims = jwtUtil.parseToken(header.substring(7));
-            request.setAttribute("staffId", Integer.valueOf(claims.getSubject()));
+            Integer staffId = Integer.valueOf(claims.getSubject());
+            Staff staff = staffMapper.findById(staffId);
+            if (staff == null || !Integer.valueOf(1).equals(staff.getStatus())) {
+                return reject(response);
+            }
+            request.setAttribute("staffId", staffId);
             request.setAttribute("role", claims.get("role", String.class));
             return true;
         } catch (JwtException | IllegalArgumentException e) {
@@ -53,5 +62,9 @@ public class LoginInterceptor implements HandlerInterceptor {
 
     public JsonMapper getJsonMapper() {
         return jsonMapper;
+    }
+
+    public StaffMapper getStaffMapper() {
+        return staffMapper;
     }
 }
