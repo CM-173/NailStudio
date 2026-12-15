@@ -53,7 +53,7 @@ public class LoginInterceptor implements HandlerInterceptor {
                 return reject(response);
             }
             request.setAttribute("staffId", staffId);
-            request.setAttribute("role", claims.get("role", String.class));
+            request.setAttribute("role", staff.getRole());
             return true;
         } catch (JwtException | IllegalArgumentException e) {
             return reject(response);

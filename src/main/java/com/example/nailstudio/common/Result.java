@@ -71,6 +71,17 @@ public class Result<T> {
         return result;
     }
 
+    /**
+     * 资源不存在（404）
+     */
+    public static <T> Result<T> notFound(String message) {
+        Result<T> result = new Result<>();
+        result.setCode(404);
+        result.setMessage(message);
+        result.setData(null);
+        return result;
+    }
+
     public Integer getCode() {
         return code;
     }
