@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.nailstudio.mapper.OrderMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO orders (customer_name, customer_phone, amount, start_time, end_time,
+        service, nail_option, remark, image, status, staff_id)
+        VALUES (#{customerName}, #{customerPhone}, #{amount}, #{startTime}, #{endTime},
+        #{service}, #{nailOption}, #{remark}, #{image}, #{status}, #{staffId})
+    </insert>
+
+    <select id="findById" resultType="com.example.nailstudio.entity.Order">
+        SELECT id, customer_name, customer_phone, amount, start_time, end_time,
+        service, nail_option, remark, image, status, staff_id, create_time, update_time
+        FROM orders
+        WHERE id = #{id}
+    </select>
+
+    <select id="findAll" resultType="com.example.nailstudio.entity.Order">
+        SELECT id, customer_name, customer_phone, amount, start_time, end_time,
+        service, nail_option, remark, image, status, staff_id, create_time, update_time
+        FROM orders
+        <where>
+            <if test="status != null">
+                status = #{status}
+            </if>
+
+            <if test="staffId != null">
+                AND staff_id = #{staffId}
+            </if>
+        </where>
+        ORDER BY start_time DESC
+    </select>
+
+    <update id="update">
+        UPDATE orders
+        <set>
+            <if test="customerName != null">customer_name = #{customerName},</if>
+            <if test="customerPhone != null">customer_phone = #{customerPhone},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="service != null">service = #{service},</if>
+            <if test="nailOption != null">nail_option = #{nailOption},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="staffId != null">staff_id = #{staffId},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+</mapper>

@@ -1,0 +1,87 @@
+package com.example.nailstudio.service;
+
+import com.example.nailstudio.entity.Order;
+import com.example.nailstudio.entity.Staff;
+import com.example.nailstudio.exception.BusinessException;
+import com.example.nailstudio.mapper.OrderMapper;
+import com.example.nailstudio.mapper.StaffMapper;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class OrderService {
+
+    private final StaffMapper staffMapper;
+    private final OrderMapper orderMapper;
+
+    public OrderService(StaffMapper staffMapper, OrderMapper orderMapper) {
+        this.staffMapper = staffMapper;
+        this.orderMapper = orderMapper;
+    }
+
+    /**
+     * 新增订单（Controller 上 @RequireRole("boss") 控制只有老板能调）
+     */
+    public Integer add(Order order) {
+        if (order.getStaffId() == null) throw new BusinessException("必须选择美甲师");
+        Staff staff = staffMapper.findById(order.getStaffId());
+        if (staff == null) throw new BusinessException("美甲师不存在");
+        if (staff.getStatus() == null || staff.getStatus() != 1) throw new BusinessException("该员工已停用，不能接单");
+        order.setStatus(0);
+        if (order.getCustomerName() == null || order.getCustomerName().trim().isEmpty()) {
+            order.setCustomerName("匿名用户");
+        }
+        int rows = orderMapper.insert(order);
+        if (rows != 1) throw new IllegalStateException("insert 影响行数异常：" + rows);
+        return order.getId();
+    }
+
+    public Order findById(Integer id) {
+        Order order = orderMapper.findById(id);
+        if (order == null) throw new BusinessException("订单不存在");
+        return order;
+    }
+
+    /**
+     * status、staffId 都在为 null 时查全部
+     */
+    public List<Order> findAll(Integer status, Integer staffId) {
+        return orderMapper.findAll(status, staffId);
+    }
+
+    public void update(Integer id, Integer operatorId, String operatorRole, Order order) {
+        Order existing = orderMapper.findById(id);
+        if (existing == null) throw new BusinessException("订单不存在");
+        checkCanOperate(existing, operatorId, operatorRole);
+        order.setId(id);
+        int rows = orderMapper.update(order);
+        if (rows != 1) throw new IllegalStateException("update 影响行数异常：" + rows);
+    }
+
+    /**
+     * 把订单标记为完成
+     */
+    public void complete(Integer id, Integer operatorId, String operatorRole) {
+        Order existing = orderMapper.findById(id);
+        if (existing == null) throw new BusinessException("订单不存在");
+        checkCanOperate(existing, operatorId, operatorRole);
+        Order update = new Order();
+        update.setId(id);
+        update.setStatus(1);
+        int rows = orderMapper.update(update);
+        if (rows != 1) throw new IllegalStateException("update 影响行数异常：" + rows);
+    }
+
+    /**
+     * boss 可操作全部订单；员工只能操作自己名下的订单
+     */
+    private void checkCanOperate(Order order, Integer operatorId, String operatorRole) {
+        if ("boss".equals(operatorRole)) {
+            return;
+        }
+        if (order.getStaffId() == null || !order.getStaffId().equals(operatorId)) {
+            throw new BusinessException("无权操作此订单");
+        }
+    }
+}
