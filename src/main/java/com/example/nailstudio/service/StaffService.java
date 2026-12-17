@@ -129,16 +129,17 @@ public class StaffService {
         boolean wasActiveBoss = "boss".equals(oldRole) && Integer.valueOf(1).equals(oldStatus);
         boolean isActiveBossAfter = "boss".equals(newRole) && Integer.valueOf(1).equals(newStatus);
 
-        if (wasActiveBoss && !isActiveBossAfter) {
-            int count = staffMapper.countActiveBoss();
-            if (count == 1) {
-                throw new BusinessException("不能停用或降级最后一个老板");
+        synchronized (this) {
+            if (wasActiveBoss && !isActiveBossAfter) {
+                int count = staffMapper.countActiveBoss();
+                if (count == 1) {
+                    throw new BusinessException("不能停用或降级最后一个老板");
+                }
             }
-        }
-
-        int rows = staffMapper.update(staff);
-        if (rows != 1) {
-            throw new IllegalStateException("update 影响行数异常：" + rows);
+            int rows = staffMapper.update(staff);
+            if (rows != 1) {
+                throw new IllegalStateException("update 影响行数异常：" + rows);
+            }
         }
     }
 }
