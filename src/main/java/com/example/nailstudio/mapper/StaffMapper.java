@@ -30,6 +30,11 @@ public interface StaffMapper {
     Staff findById(@Param("id") Integer id);
 
     /**
+     * 查询有效 boss 数量（角色 boss 且状态在职）
+     */
+    int countActiveBoss();
+
+    /**
      * 修改员工信息，返回受影响行数
      */
     int update(Staff staff);

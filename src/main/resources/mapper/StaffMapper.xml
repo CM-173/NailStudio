@@ -27,6 +27,10 @@
         WHERE id = #{id}
     </select>
 
+    <select id="countActiveBoss" resultType="int">
+        SELECT COUNT(*) FROM staff WHERE role = 'boss' AND status = 1
+    </select>
+
     <update id="update">
         UPDATE staff
         <set>

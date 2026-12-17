@@ -100,6 +100,9 @@ public class StaffService {
         if (isSelf && dto.getStatus() != null && dto.getStatus() == 0) {
             throw new BusinessException("不能停用自己的账号");
         }
+        if (isSelf && dto.getRole() != null) {
+            throw new BusinessException("不能修改自己的角色");
+        }
 
         if (dto.getName() == null && dto.getPhone() == null && dto.getRole() == null && dto.getStatus() == null) {
             throw new BusinessException("没有需要修改的字段");
@@ -108,6 +111,8 @@ public class StaffService {
         if (staff == null) {
             throw new BusinessException("该员工不存在");
         }
+        String oldRole = staff.getRole();
+        Integer oldStatus = staff.getStatus();
         if (dto.getPhone() != null) {
             Staff exist = staffMapper.findByPhone(dto.getPhone());
             if (exist != null && !exist.getId().equals(id)) {
@@ -118,6 +123,19 @@ public class StaffService {
         staff.setPhone(dto.getPhone());
         staff.setRole(dto.getRole());
         staff.setStatus(dto.getStatus());
+
+        String newRole = dto.getRole() != null ? dto.getRole() : oldRole;
+        Integer newStatus = dto.getStatus() != null ? dto.getStatus() : oldStatus;
+        boolean wasActiveBoss = "boss".equals(oldRole) && Integer.valueOf(1).equals(oldStatus);
+        boolean isActiveBossAfter = "boss".equals(newRole) && Integer.valueOf(1).equals(newStatus);
+
+        if (wasActiveBoss && !isActiveBossAfter) {
+            int count = staffMapper.countActiveBoss();
+            if (count == 1) {
+                throw new BusinessException("不能停用或降级最后一个老板");
+            }
+        }
+
         int rows = staffMapper.update(staff);
         if (rows != 1) {
             throw new IllegalStateException("update 影响行数异常：" + rows);
