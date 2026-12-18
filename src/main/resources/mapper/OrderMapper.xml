@@ -27,9 +27,14 @@
             <if test="status != null">
                 status = #{status}
             </if>
-
             <if test="staffId != null">
                 AND staff_id = #{staffId}
+            </if>
+            <if test="start != null">
+                AND start_time &gt;= #{start}
+            </if>
+            <if test="end != null">
+                AND start_time &lt; #{end}
             </if>
         </where>
         ORDER BY start_time DESC

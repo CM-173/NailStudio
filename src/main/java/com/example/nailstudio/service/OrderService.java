@@ -7,6 +7,9 @@ import com.example.nailstudio.mapper.OrderMapper;
 import com.example.nailstudio.mapper.StaffMapper;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 @Service
@@ -46,8 +49,10 @@ public class OrderService {
     /**
      * status、staffId 都在为 null 时查全部
      */
-    public List<Order> findAll(Integer status, Integer staffId) {
-        return orderMapper.findAll(status, staffId);
+    public List<Order> findAll(Integer status, Integer staffId, LocalDate startDate, LocalDate endDate) {
+        LocalDateTime start = (startDate == null) ? null : startDate.atStartOfDay();
+        LocalDateTime end = (endDate == null) ? null : endDate.plusDays(1).atStartOfDay();
+        return orderMapper.findAll(status, staffId, start, end);
     }
 
     public void update(Integer id, Integer operatorId, String operatorRole, Order order) {

@@ -5,8 +5,10 @@ import com.example.nailstudio.common.Result;
 import com.example.nailstudio.entity.Order;
 import com.example.nailstudio.service.OrderService;
 import jakarta.validation.Valid;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -26,11 +28,15 @@ public class OrderController {
     }
 
     @GetMapping
-    @RequireRole({"boss", "employee"}) // 所有登录用户都能看
+    @RequireRole({"boss", "employee"})
     public Result<List<Order>> findAll(
             @RequestParam(value = "status", required = false) Integer status,
-            @RequestParam(value = "staffId", required = false) Integer staffId) {
-        return Result.success(orderService.findAll(status, staffId));
+            @RequestParam(value = "staffId", required = false) Integer staffId,
+            @RequestParam(value = "startDate", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(value = "endDate", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+        return Result.success(orderService.findAll(status, staffId, startDate, endDate));
     }
 
     @GetMapping("/{id}")
