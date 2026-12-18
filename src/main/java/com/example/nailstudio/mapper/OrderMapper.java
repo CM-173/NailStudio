@@ -21,12 +21,13 @@ public interface OrderMapper {
     Order findById(@Param("id") Integer id);
 
     /**
-     * 查询订单列表，可按状态筛选（status 为 null 则查全部）
+     * 查询订单列表，可按状态、美甲师、日期、顾客关键字筛选（参数为 null 表示不限）
      */
     List<Order> findAll(@Param("status") Integer status,
                         @Param("staffId") Integer staffId,
                         @Param("start") LocalDateTime start,
-                        @Param("end") LocalDateTime end);
+                        @Param("end") LocalDateTime end,
+                        @Param("customerKeyword") String customerKeyword);
 
     /**
      * 修改订单，返回受影响行数

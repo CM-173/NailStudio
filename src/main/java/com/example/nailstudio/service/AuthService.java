@@ -5,6 +5,7 @@ import com.example.nailstudio.exception.BusinessException;
 import com.example.nailstudio.mapper.StaffMapper;
 import com.example.nailstudio.util.JwtUtil;
 import com.example.nailstudio.vo.LoginVO;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -24,14 +25,14 @@ public class AuthService {
         Staff staff = staffMapper.findByPhone(phone);
 
         if (staff == null) {
-            throw new BusinessException("手机号或密码错误");
+            throw new BusinessException("手机号或密码错误", HttpStatus.UNAUTHORIZED);
         }
         if (!passwordEncoder.matches(password, staff.getPassword())) {
-            throw new BusinessException("手机号或密码错误");
+            throw new BusinessException("手机号或密码错误", HttpStatus.UNAUTHORIZED);
         }
         boolean disabled = Integer.valueOf(0).equals(staff.getStatus());
         if (disabled) {
-            throw new BusinessException("账号已被停用，请联系管理员");
+            throw new BusinessException("账号已被停用，请联系管理员", HttpStatus.FORBIDDEN);
         }
 
         String token = jwtUtil.generateToken(staff.getId(), staff.getRole());
@@ -43,7 +44,7 @@ public class AuthService {
     public void updatePassword(Integer staffId, String oldPassword, String newPassword) {
         Staff staff = staffMapper.findById(staffId);
         if (staff == null) {
-            throw new BusinessException("该员工不存在");
+            throw new BusinessException("该员工不存在", HttpStatus.NOT_FOUND);
         }
         if (!passwordEncoder.matches(oldPassword, staff.getPassword())) {
             throw new BusinessException("旧密码不正确");

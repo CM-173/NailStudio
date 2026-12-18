@@ -18,33 +18,54 @@ import java.util.List;
 public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    /**
+     * 业务异常：HTTP 状态码跟业务异常走（默认 400）
+     */
     @ExceptionHandler(BusinessException.class)
-    public Result<Void> handleBusiness(BusinessException e) {
-        return Result.error(e.getMessage());
+    public ResponseEntity<Result<Void>> handleBusiness(BusinessException e) {
+        HttpStatus status = e.getStatus() != null ? e.getStatus() : HttpStatus.BAD_REQUEST;
+        Result<Void> body = new Result<>(status.value(), e.getMessage(), null);
+        return ResponseEntity.status(status).body(body);
     }
 
+    /**
+     * 参数校验失败：HTTP 400
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public Result<Void> handleValid(MethodArgumentNotValidException e) {
+    public ResponseEntity<Result<Void>> handleValid(MethodArgumentNotValidException e) {
         List<String> msgs = e.getBindingResult().getFieldErrors()
                 .stream().map(FieldError::getDefaultMessage).toList();
         String msg = String.join("；", msgs);
-        return Result.error(msg);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new Result<>(HttpStatus.BAD_REQUEST.value(), msg, null));
     }
 
-    @ExceptionHandler(Exception.class)
-    public Result<Void> handleException(Exception e) {
-        log.error("系统异常", e);
-        return Result.error("系统错误，请联系管理员");
-    }
-
+    /**
+     * 唯一约束冲突：HTTP 409
+     */
     @ExceptionHandler(DuplicateKeyException.class)
-    public Result<Void> handleDuplicateKey(DuplicateKeyException e) {
+    public ResponseEntity<Result<Void>> handleDuplicateKey(DuplicateKeyException e) {
         log.warn("唯一约束冲突：{}", e.getMessage());
-        return Result.error("数据已存在，请勿重复提交");
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new Result<>(HttpStatus.CONFLICT.value(), "数据已存在，请勿重复提交", null));
     }
 
+    /**
+     * 未知异常：HTTP 500，详细信息只进日志，不返回给前端
+     */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Result<Void>> handleException(Exception e) {
+        log.error("系统异常", e);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new Result<>(HttpStatus.INTERNAL_SERVER_ERROR.value(), "系统错误，请联系管理员", null));
+    }
+
+    /**
+     * 资源不存在：HTTP 404
+     */
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<Result<Void>> handleNotFound(NoResourceFoundException e) {
-        return ResponseEntity.status(404).body(Result.notFound("页面不存在"));
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new Result<>(HttpStatus.NOT_FOUND.value(), "页面不存在", null));
     }
 }

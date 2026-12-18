@@ -4,6 +4,9 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.time.LocalDateTime;
 
+/**
+ * 对外返回的员工视图：不包含 password（密码哈希绝不外泄）
+ */
 public class StaffVO {
     private Integer id;
     private String name;
@@ -65,3 +68,4 @@ public class StaffVO {
         this.createTime = createTime;
     }
 }
+

@@ -35,8 +35,9 @@ public class OrderController {
             @RequestParam(value = "startDate", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam(value = "endDate", required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
-        return Result.success(orderService.findAll(status, staffId, startDate, endDate));
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
+            @RequestParam(value = "customerKeyword", required = false) String customerKeyword) {
+        return Result.success(orderService.findAll(status, staffId, startDate, endDate, customerKeyword));
     }
 
     @GetMapping("/{id}")
@@ -62,5 +63,17 @@ public class OrderController {
                                  @RequestAttribute("role") String operatorRole) {
         orderService.complete(id, operatorId, operatorRole);
         return Result.success(null);
+    }
+
+    /**
+     * 取消订单（软删：status 置为 -1）
+     */
+    @PutMapping("/{id}/cancel")
+    @RequireRole({"boss", "employee"})
+    public Result<Void> cancel(@PathVariable("id") Integer id,
+                               @RequestAttribute("staffId") Integer operatorId,
+                               @RequestAttribute("role") String operatorRole) {
+        orderService.cancel(id, operatorId, operatorRole);
+        return Result.success("订单已取消", null);
     }
 }

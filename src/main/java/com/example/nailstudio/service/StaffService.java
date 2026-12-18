@@ -6,6 +6,7 @@ import com.example.nailstudio.entity.Staff;
 import com.example.nailstudio.exception.BusinessException;
 import com.example.nailstudio.mapper.StaffMapper;
 import com.example.nailstudio.vo.StaffVO;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -35,7 +36,7 @@ public class StaffService {
 
     public Integer add(Staff staff) {
         if (staffMapper.findByPhone(staff.getPhone()) != null) {
-            throw new BusinessException("该手机号已存在");
+            throw new BusinessException("该手机号已存在", HttpStatus.CONFLICT);
         }
         staff.setPassword(passwordEncoder.encode(StaffConstants.INITIAL_PASSWORD));
         int rows = staffMapper.insert(staff);
@@ -51,7 +52,7 @@ public class StaffService {
     public StaffVO getByPhone(String phone) {
         Staff staff = staffMapper.findByPhone(phone);
         if (staff == null) {
-            throw new BusinessException("该手机号未注册");
+            throw new BusinessException("该手机号未注册", HttpStatus.NOT_FOUND);
         }
         return toVO(staff);
     }
@@ -75,7 +76,7 @@ public class StaffService {
     public StaffVO findById(Integer id) {
         Staff staff = staffMapper.findById(id);
         if (staff == null) {
-            throw new BusinessException("该员工不存在");
+            throw new BusinessException("该员工不存在", HttpStatus.NOT_FOUND);
         }
         return toVO(staff);
     }
@@ -89,13 +90,13 @@ public class StaffService {
 
         // 权限判断
         if (!isBoss && !isSelf) {
-            throw new BusinessException("无权修改其他员工的信息");
+            throw new BusinessException("无权修改其他员工的信息", HttpStatus.FORBIDDEN);
         }
         if (!isBoss && dto.getRole() != null) {
-            throw new BusinessException("无权修改角色");
+            throw new BusinessException("无权修改角色", HttpStatus.FORBIDDEN);
         }
         if (!isBoss && dto.getStatus() != null) {
-            throw new BusinessException("无权修改账号状态");
+            throw new BusinessException("无权修改账号状态", HttpStatus.FORBIDDEN);
         }
         if (isSelf && dto.getStatus() != null && dto.getStatus() == 0) {
             throw new BusinessException("不能停用自己的账号");
@@ -109,14 +110,14 @@ public class StaffService {
         }
         Staff staff = staffMapper.findById(id);
         if (staff == null) {
-            throw new BusinessException("该员工不存在");
+            throw new BusinessException("该员工不存在", HttpStatus.NOT_FOUND);
         }
         String oldRole = staff.getRole();
         Integer oldStatus = staff.getStatus();
         if (dto.getPhone() != null) {
             Staff exist = staffMapper.findByPhone(dto.getPhone());
             if (exist != null && !exist.getId().equals(id)) {
-                throw new BusinessException("该手机号已被其他员工使用");
+                throw new BusinessException("该手机号已被其他员工使用", HttpStatus.CONFLICT);
             }
         }
         staff.setName(dto.getName());
