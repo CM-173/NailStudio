@@ -70,6 +70,34 @@ public class OrderService {
         Order existing = orderMapper.findById(id);
         if (existing == null) throw new BusinessException("订单不存在");
         checkCanOperate(existing, operatorId, operatorRole);
+
+        // 合并：前端没传的字段，用数据库里原来的值
+        LocalDateTime newStart = order.getStartTime() != null ? order.getStartTime() : existing.getStartTime();
+        LocalDateTime newEnd = order.getEndTime() != null ? order.getEndTime() : existing.getEndTime();
+        Integer newStaffId = order.getStaffId() != null ? order.getStaffId() : existing.getStaffId();
+
+        if (newStart == null || newEnd == null) {
+            throw new BusinessException("必须填写开始和结束时间");
+        }
+        if (!newStart.isBefore(newEnd)) {
+            throw new BusinessException("结束时间必须晚于开始时间");
+        }
+
+        // 改派了美甲师：新技师必须存在且在职
+        if (!newStaffId.equals(existing.getStaffId())) {
+            Staff staff = staffMapper.findById(newStaffId);
+            if (staff == null) throw new BusinessException("美甲师不存在");
+            if (staff.getStatus() == null || staff.getStatus() != 1) {
+                throw new BusinessException("该员工已停用，不能接单");
+            }
+        }
+
+        // 冲突检查：排除自己（excludeId = id）
+        List<Order> conflicts = orderMapper.findConflicts(newStaffId, newStart, newEnd, id);
+        if (!conflicts.isEmpty()) {
+            throw new BusinessException("该美甲师在这个时间段已有订单");
+        }
+
         order.setId(id);
         int rows = orderMapper.update(order);
         if (rows != 1) throw new IllegalStateException("update 影响行数异常：" + rows);

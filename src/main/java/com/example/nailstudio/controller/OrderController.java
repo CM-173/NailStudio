@@ -50,7 +50,7 @@ public class OrderController {
     public Result<Void> update(@PathVariable("id") Integer id,
                                @RequestAttribute("staffId") Integer operatorId,
                                @RequestAttribute("role") String operatorRole,
-                               @Valid @RequestBody Order order) {
+                               @RequestBody Order order) {
         orderService.update(id, operatorId, operatorRole, order);
         return Result.success(null);
     }
