@@ -32,4 +32,12 @@ public interface OrderMapper {
      * 修改订单，返回受影响行数
      */
     int update(Order order);
+
+    /**
+     * 查冲突订单：同一 staff、start_time < 新单 end_time、end_time > 新单 start_time、排除自己
+     */
+    List<Order> findConflicts(@Param("staffId") Integer staffId,
+                              @Param("start") LocalDateTime start,
+                              @Param("end") LocalDateTime end,
+                              @Param("excludeId") Integer excludeId);
 }

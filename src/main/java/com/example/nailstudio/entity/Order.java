@@ -10,8 +10,13 @@ public class Order {
     private String customerName;
     private String customerPhone;
     private BigDecimal amount;
+
+    @NotNull(message = "请选择开始时间")
     private LocalDateTime startTime;
+
+    @NotNull(message = "请选择结束时间")
     private LocalDateTime endTime;
+
     private String service;
     private String nailOption;
     private String remark;

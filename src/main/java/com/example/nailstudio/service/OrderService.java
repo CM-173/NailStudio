@@ -35,6 +35,17 @@ public class OrderService {
         if (order.getCustomerName() == null || order.getCustomerName().trim().isEmpty()) {
             order.setCustomerName("匿名用户");
         }
+        if (order.getStartTime() == null || order.getEndTime() == null) {
+            throw new BusinessException("必须填写开始和结束时间");
+        }
+        if (!order.getStartTime().isBefore(order.getEndTime())) {
+            throw new BusinessException("结束时间必须晚于开始时间");
+        }
+        List<Order> conflicts = orderMapper.findConflicts(
+                order.getStaffId(), order.getStartTime(), order.getEndTime(), null);
+        if (!conflicts.isEmpty()) {
+            throw new BusinessException("该美甲师在这个时间段已有订单");
+        }
         int rows = orderMapper.insert(order);
         if (rows != 1) throw new IllegalStateException("insert 影响行数异常：" + rows);
         return order.getId();
