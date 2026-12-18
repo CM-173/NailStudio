@@ -66,6 +66,7 @@
         SELECT id, customer_name, start_time, end_time, staff_id, status
         FROM orders
         WHERE staff_id = #{staffId}
+        AND status != -1
         AND start_time &lt; #{end}
         AND end_time &gt; #{start}
         <if test="excludeId != null">
