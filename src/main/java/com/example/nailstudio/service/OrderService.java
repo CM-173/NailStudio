@@ -148,19 +148,32 @@ public class OrderService {
     /**
      * 订单统计报表：date 为空时统计今天
      */
-    public OrderStatsVO stats(LocalDate date) {
-        if (date == null) {
-            date = LocalDate.now();
+    /**
+     * 老板统计报表（可查日期范围）
+     * 日期规则：都不传 → 今天；只传 startDate → 从 startDate 查到今天；
+     * 只传 endDate → 从最早查到 endDate；都传 → 按范围。
+     */
+    public OrderStatsVO stats(LocalDate startDate, LocalDate endDate) {
+        if (startDate == null && endDate == null) {
+            startDate = LocalDate.now();
+            endDate = LocalDate.now();
         }
-        LocalDateTime start = date.atStartOfDay();
-        LocalDateTime end = date.plusDays(1).atStartOfDay();   // 次日 0 点，配合 < 包含当天 23:59:59
+        LocalDate today = LocalDate.now();
+        LocalDate rangeEnd = (startDate != null && endDate == null) ? today : endDate;
+
+        if (startDate != null && rangeEnd != null && startDate.isAfter(rangeEnd)) {
+            throw new BusinessException("开始日期不能晚于结束日期");
+        }
+
+        LocalDateTime start = (startDate == null) ? null : startDate.atStartOfDay();
+        LocalDateTime end = (rangeEnd == null) ? null : rangeEnd.plusDays(1).atStartOfDay();   // 次日 0 点，配合 < 包含当天 23:59:59
 
         OrderStatsVO vo = orderMapper.findStats(start, end);
-        vo.setDate(date);
+        vo.setStartDate(startDate);
+        vo.setEndDate(rangeEnd);
         vo.setStaffStats(orderMapper.findStaffStats(start, end));
         return vo;
     }
-
     /**
      * 个人业绩统计（员工只能查自己的，staffId 来自 token）
      * 日期规则：都不传 → 本月 1 日 ~ 今天；只传 startDate → 从 startDate 起不限结束；

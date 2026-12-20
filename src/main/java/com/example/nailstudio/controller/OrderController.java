@@ -73,9 +73,11 @@ public class OrderController {
     @GetMapping("/stats")
     @RequireRole("boss")
     public Result<OrderStatsVO> stats(
-            @RequestParam(value = "date", required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        return Result.success(orderService.stats(date));
+            @RequestParam(value = "startDate", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(value = "endDate", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+        return Result.success(orderService.stats(startDate, endDate));
     }
 
     /**

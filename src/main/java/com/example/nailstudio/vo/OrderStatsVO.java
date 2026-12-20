@@ -5,22 +5,31 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * 订单统计报表：某一天的订单汇总 + 每个美甲师的完成情况
+ * 订单统计报表：某段日期内的订单汇总 + 每个美甲师的完成情况
  */
 public class OrderStatsVO {
-    private LocalDate date;
+    private LocalDate startDate;
+    private LocalDate endDate;
     private Integer totalOrders;
     private Integer completedOrders;
     private Integer cancelledOrders;
     private BigDecimal totalRevenue;
     private List<StaffStatVO> staffStats;
 
-    public LocalDate getDate() {
-        return date;
+    public LocalDate getStartDate() {
+        return startDate;
     }
 
-    public void setDate(LocalDate date) {
-        this.date = date;
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
+    }
+
+    public LocalDate getEndDate() {
+        return endDate;
+    }
+
+    public void setEndDate(LocalDate endDate) {
+        this.endDate = endDate;
     }
 
     public Integer getTotalOrders() {
