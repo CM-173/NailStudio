@@ -2,6 +2,7 @@ package com.example.nailstudio.controller;
 
 import com.example.nailstudio.annotation.RequireRole;
 import com.example.nailstudio.common.Result;
+import com.example.nailstudio.dto.StaffStatusDTO;
 import com.example.nailstudio.dto.StaffUpdateDTO;
 import com.example.nailstudio.entity.Staff;
 import com.example.nailstudio.vo.StaffVO;
@@ -64,6 +65,17 @@ public class StaffController {
                                @RequestAttribute("role") String operatorRole,
                                @Valid @RequestBody StaffUpdateDTO dto) {
         staffService.update(id, operatorId, operatorRole, dto);
+        return Result.success(null);
+    }
+
+    /**
+     * 停用 / 启用员工（status: 0 停用，1 启用），只有老板能调
+     */
+    @PutMapping("/{id}/status")
+    public Result<Void> updateStatus(@PathVariable("id") Integer id,
+                                     @RequestAttribute("staffId") Integer operatorId,
+                                     @Valid @RequestBody StaffStatusDTO dto) {
+        staffService.updateStatus(id, dto.getStatus(), operatorId);
         return Result.success(null);
     }
 }

@@ -143,4 +143,45 @@ public class StaffService {
             }
         }
     }
+
+    /**
+     * 停用 / 启用员工（只有 boss 能调，Controller 上 @RequireRole("boss")）
+     * 规则：不能停用自己；不能停用最后一个在职老板；状态只能是 0 或 1
+     */
+    public void updateStatus(Integer id, Integer status, Integer operatorId) {
+        Staff staff = staffMapper.findById(id);
+        if (staff == null) {
+            throw new BusinessException("该员工不存在", HttpStatus.NOT_FOUND);
+        }
+        if (status == 0) {
+            if (id.equals(operatorId)) {
+                throw new BusinessException("不能停用自己的账号");
+            }
+            // 要停用的如果是在职老板，检查停完还剩几个老板
+            boolean targetIsActiveBoss = "boss".equals(staff.getRole())
+                    && Integer.valueOf(1).equals(staff.getStatus());
+            if (targetIsActiveBoss) {
+                synchronized (this) {
+                    if (staffMapper.countActiveBoss() <= 1) {
+                        throw new BusinessException("不能停用最后一个在职老板");
+                    }
+                    Staff update = new Staff();
+                    update.setId(id);
+                    update.setStatus(0);
+                    int rows = staffMapper.update(update);
+                    if (rows != 1) {
+                        throw new IllegalStateException("update 影响行数异常：" + rows);
+                    }
+                }
+                return;
+            }
+        }
+        Staff update = new Staff();
+        update.setId(id);
+        update.setStatus(status);
+        int rows = staffMapper.update(update);
+        if (rows != 1) {
+            throw new IllegalStateException("update 影响行数异常：" + rows);
+        }
+    }
 }
