@@ -10,6 +10,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
@@ -48,6 +49,15 @@ public class GlobalExceptionHandler {
         log.warn("唯一约束冲突：{}", e.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new Result<>(HttpStatus.CONFLICT.value(), "数据已存在，请勿重复提交", null));
+    }
+
+    /**
+     * 请求参数类型不对（例如日期写成 abc）：HTTP 400
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Result<Void>> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new Result<>(HttpStatus.BAD_REQUEST.value(), "参数格式错误：" + e.getName(), null));
     }
 
     /**

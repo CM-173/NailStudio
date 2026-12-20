@@ -74,4 +74,29 @@
         </if>
     </select>
 
+    <!-- 时间段汇总：按 start_time 落在 [start, end) 的订单 -->
+    <select id="findStats" resultType="com.example.nailstudio.vo.OrderStatsVO">
+        SELECT
+            COUNT(*)                                                                    AS totalOrders,
+            COALESCE(SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END), 0)                    AS completedOrders,
+            COALESCE(SUM(CASE WHEN status = -1 THEN 1 ELSE 0 END), 0)                   AS cancelledOrders,
+            COALESCE(SUM(CASE WHEN status = 1 THEN amount ELSE 0 END), 0)               AS totalRevenue
+        FROM orders
+        WHERE start_time &gt;= #{start} AND start_time &lt; #{end}
+    </select>
+
+    <!-- 按美甲师分组：只统计已完成（status = 1）的订单 -->
+    <select id="findStaffStats" resultType="com.example.nailstudio.vo.StaffStatVO">
+        SELECT o.staff_id       AS staffId,
+               s.name           AS staffName,
+               COUNT(*)         AS orderCount,
+               COALESCE(SUM(o.amount), 0) AS revenue
+        FROM orders o
+        JOIN staff s ON s.id = o.staff_id
+        WHERE o.start_time &gt;= #{start} AND o.start_time &lt; #{end}
+          AND o.status = 1
+        GROUP BY o.staff_id, s.name
+        ORDER BY revenue DESC
+    </select>
+
 </mapper>

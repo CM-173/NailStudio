@@ -5,6 +5,7 @@ import com.example.nailstudio.entity.Staff;
 import com.example.nailstudio.exception.BusinessException;
 import com.example.nailstudio.mapper.OrderMapper;
 import com.example.nailstudio.mapper.StaffMapper;
+import com.example.nailstudio.vo.OrderStatsVO;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -141,6 +142,22 @@ public class OrderService {
         update.setStatus(STATUS_CANCELLED);
         int rows = orderMapper.update(update);
         if (rows != 1) throw new IllegalStateException("update 影响行数异常：" + rows);
+    }
+
+    /**
+     * 订单统计报表：date 为空时统计今天
+     */
+    public OrderStatsVO stats(LocalDate date) {
+        if (date == null) {
+            date = LocalDate.now();
+        }
+        LocalDateTime start = date.atStartOfDay();
+        LocalDateTime end = date.plusDays(1).atStartOfDay();   // 次日 0 点，配合 < 包含当天 23:59:59
+
+        OrderStatsVO vo = orderMapper.findStats(start, end);
+        vo.setDate(date);
+        vo.setStaffStats(orderMapper.findStaffStats(start, end));
+        return vo;
     }
 
     /**

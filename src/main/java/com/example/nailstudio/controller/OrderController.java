@@ -4,6 +4,7 @@ import com.example.nailstudio.annotation.RequireRole;
 import com.example.nailstudio.common.Result;
 import com.example.nailstudio.entity.Order;
 import com.example.nailstudio.service.OrderService;
+import com.example.nailstudio.vo.OrderStatsVO;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
@@ -63,6 +64,17 @@ public class OrderController {
                                  @RequestAttribute("role") String operatorRole) {
         orderService.complete(id, operatorId, operatorRole);
         return Result.success(null);
+    }
+
+    /**
+     * 订单统计报表（只有老板能看），date 不传默认今天
+     */
+    @GetMapping("/stats")
+    @RequireRole("boss")
+    public Result<OrderStatsVO> stats(
+            @RequestParam(value = "date", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return Result.success(orderService.stats(date));
     }
 
     /**
