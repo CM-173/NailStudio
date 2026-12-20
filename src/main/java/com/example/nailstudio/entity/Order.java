@@ -1,5 +1,6 @@
 package com.example.nailstudio.entity;
 
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
@@ -9,6 +10,7 @@ public class Order {
     private Integer id;
     private String customerName;
     private String customerPhone;
+    @DecimalMin(value = "0", message = "金额不能为负数")
     private BigDecimal amount;
 
     @NotNull(message = "请选择开始时间")

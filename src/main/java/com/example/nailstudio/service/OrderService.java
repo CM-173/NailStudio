@@ -82,6 +82,11 @@ public class OrderService {
             throw new BusinessException("不能通过此接口修改订单状态");
         }
 
+        // 金额不能为负数
+        if (order.getAmount() != null && order.getAmount().compareTo(java.math.BigDecimal.ZERO) < 0) {
+            throw new BusinessException("金额不能为负数");
+        }
+
         // 合并：前端没传的字段，用数据库里原来的值
         LocalDateTime newStart = order.getStartTime() != null ? order.getStartTime() : existing.getStartTime();
         LocalDateTime newEnd = order.getEndTime() != null ? order.getEndTime() : existing.getEndTime();
