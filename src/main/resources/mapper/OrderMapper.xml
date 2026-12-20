@@ -99,4 +99,22 @@
         ORDER BY revenue DESC
     </select>
 
+    <!-- 个人业绩统计：只查该 staffId 的订单，start / end 可选 -->
+    <select id="findMyStats" resultType="com.example.nailstudio.vo.MyStatsVO">
+        SELECT
+            #{staffId}                                                                  AS staffId,
+            COUNT(*)                                                                    AS totalOrders,
+            COALESCE(SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END), 0)                    AS completedOrders,
+            COALESCE(SUM(CASE WHEN status = -1 THEN 1 ELSE 0 END), 0)                   AS cancelledOrders,
+            COALESCE(SUM(CASE WHEN status = 1 THEN amount ELSE 0 END), 0)               AS totalRevenue
+        FROM orders
+        WHERE staff_id = #{staffId}
+        <if test="start != null">
+            AND start_time &gt;= #{start}
+        </if>
+        <if test="end != null">
+            AND start_time &lt; #{end}
+        </if>
+    </select>
+
 </mapper>

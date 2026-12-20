@@ -5,6 +5,7 @@ import com.example.nailstudio.entity.Staff;
 import com.example.nailstudio.exception.BusinessException;
 import com.example.nailstudio.mapper.OrderMapper;
 import com.example.nailstudio.mapper.StaffMapper;
+import com.example.nailstudio.vo.MyStatsVO;
 import com.example.nailstudio.vo.OrderStatsVO;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -157,6 +158,31 @@ public class OrderService {
         OrderStatsVO vo = orderMapper.findStats(start, end);
         vo.setDate(date);
         vo.setStaffStats(orderMapper.findStaffStats(start, end));
+        return vo;
+    }
+
+    /**
+     * 个人业绩统计（员工只能查自己的，staffId 来自 token）
+     * 日期规则：都不传 → 本月 1 日 ~ 今天；只传 startDate → 从 startDate 起不限结束；
+     * 只传 endDate → 截止 endDate；都传 → 按范围。end 用次日 0 点配合 <
+     */
+    public MyStatsVO myStats(Integer operatorId, LocalDate startDate, LocalDate endDate) {
+        if (startDate == null && endDate == null) {
+            startDate = LocalDate.now().withDayOfMonth(1);
+            endDate = LocalDate.now();
+        }
+        LocalDate today = LocalDate.now();
+        LocalDate rangeEnd = (startDate != null && endDate == null) ? today : endDate;
+
+        if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
+            throw new BusinessException("开始日期不能晚于结束日期");
+        }
+
+        LocalDateTime start = (startDate == null) ? null : startDate.atStartOfDay();
+        LocalDateTime end = (rangeEnd == null) ? null : rangeEnd.plusDays(1).atStartOfDay();
+        MyStatsVO vo = orderMapper.findMyStats(operatorId, start, end);
+        vo.setStartDate(startDate);
+        vo.setEndDate(rangeEnd);
         return vo;
     }
 

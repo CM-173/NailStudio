@@ -4,6 +4,7 @@ import com.example.nailstudio.annotation.RequireRole;
 import com.example.nailstudio.common.Result;
 import com.example.nailstudio.entity.Order;
 import com.example.nailstudio.service.OrderService;
+import com.example.nailstudio.vo.MyStatsVO;
 import com.example.nailstudio.vo.OrderStatsVO;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -75,6 +76,20 @@ public class OrderController {
             @RequestParam(value = "date", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         return Result.success(orderService.stats(date));
+    }
+
+    /**
+     * 个人业绩统计（员工/老板都能查自己的），日期可都不传
+     */
+    @GetMapping("/my-stats")
+    @RequireRole({"boss", "employee"})
+    public Result<MyStatsVO> myStats(
+            @RequestAttribute("staffId") Integer operatorId,
+            @RequestParam(value = "startDate", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(value = "endDate", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+        return Result.success(orderService.myStats(operatorId, startDate, endDate));
     }
 
     /**

@@ -1,6 +1,7 @@
 package com.example.nailstudio.mapper;
 
 import com.example.nailstudio.entity.Order;
+import com.example.nailstudio.vo.MyStatsVO;
 import com.example.nailstudio.vo.OrderStatsVO;
 import com.example.nailstudio.vo.StaffStatVO;
 import org.apache.ibatis.annotations.Mapper;
@@ -55,4 +56,11 @@ public interface OrderMapper {
      */
     List<StaffStatVO> findStaffStats(@Param("start") LocalDateTime start,
                                      @Param("end") LocalDateTime end);
+
+    /**
+     * 个人业绩统计：只查指定 staffId 的订单，start / end 为 null 表示不限
+     */
+    MyStatsVO findMyStats(@Param("staffId") Integer staffId,
+                          @Param("start") LocalDateTime start,
+                          @Param("end") LocalDateTime end);
 }
