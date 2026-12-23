@@ -38,6 +38,10 @@ public class OrderService {
         if (staff == null) throw new BusinessException("美甲师不存在");
         if (staff.getStatus() == null || staff.getStatus() != 1) throw new BusinessException("该员工已停用，不能接单");
         order.setStatus(STATUS_UNFINISHED);
+        // 没填金额（或填 0）时，数据库里统一存 0；前端显示成「暂未告知单价」
+        if (order.getAmount() == null || order.getAmount().compareTo(java.math.BigDecimal.ZERO) == 0) {
+            order.setAmount(java.math.BigDecimal.ZERO);
+        }
         if (order.getCustomerName() == null || order.getCustomerName().trim().isEmpty()) {
             order.setCustomerName("匿名用户");
         }
@@ -77,9 +81,14 @@ public class OrderService {
         if (existing == null) throw new BusinessException("订单不存在", HttpStatus.NOT_FOUND);
         checkCanOperate(existing, operatorId, operatorRole);
 
-        // status 只能通过 complete / cancel 接口改，不能走通用 update
+        // 通过通用 update 修改状态：只允许把已完成订单改回未完成
+        // （完成走 complete 接口、取消走 cancel 接口）
         if (order.getStatus() != null) {
-            throw new BusinessException("不能通过此接口修改订单状态");
+            boolean isResetToUnfinished = Integer.valueOf(STATUS_FINISHED).equals(existing.getStatus())
+                    && Integer.valueOf(STATUS_UNFINISHED).equals(order.getStatus());
+            if (!isResetToUnfinished) {
+                throw new BusinessException("不能通过此接口修改订单状态");
+            }
         }
 
         // 金额不能为负数
@@ -115,6 +124,10 @@ public class OrderService {
         }
 
         order.setId(id);
+        // 修改时清空金额也按 0 存
+        if (order.getAmount() != null && order.getAmount().compareTo(java.math.BigDecimal.ZERO) == 0) {
+            order.setAmount(java.math.BigDecimal.ZERO);
+        }
         int rows = orderMapper.update(order);
         if (rows != 1) throw new IllegalStateException("update 影响行数异常：" + rows);
     }
@@ -126,6 +139,10 @@ public class OrderService {
         Order existing = orderMapper.findById(id);
         if (existing == null) throw new BusinessException("订单不存在", HttpStatus.NOT_FOUND);
         checkCanOperate(existing, operatorId, operatorRole);
+        // 完成订单前必须已填写金额
+        if (existing.getAmount() == null || existing.getAmount().compareTo(java.math.BigDecimal.ZERO) <= 0) {
+            throw new BusinessException("请补充订单金额");
+        }
         Order update = new Order();
         update.setId(id);
         update.setStatus(STATUS_FINISHED);
@@ -140,6 +157,10 @@ public class OrderService {
         Order existing = orderMapper.findById(id);
         if (existing == null) throw new BusinessException("订单不存在", HttpStatus.NOT_FOUND);
         checkCanOperate(existing, operatorId, operatorRole);
+        // 已完成订单不能再取消，只有未完成订单才能取消
+        if (Integer.valueOf(STATUS_FINISHED).equals(existing.getStatus())) {
+            throw new BusinessException("已完成订单不能取消");
+        }
         if (Integer.valueOf(STATUS_CANCELLED).equals(existing.getStatus())) {
             throw new BusinessException("订单已经取消过了");
         }

@@ -58,6 +58,7 @@
             <if test="image != null">image = #{image},</if>
             <if test="status != null">status = #{status},</if>
             <if test="staffId != null">staff_id = #{staffId},</if>
+            id = id
         </set>
         WHERE id = #{id}
     </update>

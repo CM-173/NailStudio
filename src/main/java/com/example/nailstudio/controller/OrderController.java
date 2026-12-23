@@ -3,6 +3,8 @@ package com.example.nailstudio.controller;
 import com.example.nailstudio.annotation.RequireRole;
 import com.example.nailstudio.common.Result;
 import com.example.nailstudio.entity.Order;
+import com.example.nailstudio.exception.BusinessException;
+import org.springframework.http.HttpStatus;
 import com.example.nailstudio.service.OrderService;
 import com.example.nailstudio.vo.MyStatsVO;
 import com.example.nailstudio.vo.OrderStatsVO;
@@ -38,14 +40,45 @@ public class OrderController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam(value = "endDate", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
-            @RequestParam(value = "customerKeyword", required = false) String customerKeyword) {
-        return Result.success(orderService.findAll(status, staffId, startDate, endDate, customerKeyword));
+            @RequestParam(value = "customerKeyword", required = false) String customerKeyword,
+            @RequestAttribute("staffId") Integer operatorId,
+            @RequestAttribute("role") String operatorRole) {
+        List<Order> list = orderService.findAll(status, staffId, startDate, endDate, customerKeyword);
+        // 员工只能看自己的金额和客户手机号，别人的订单脱敏
+        if (!"boss".equals(operatorRole)) {
+            for (Order o : list) {
+                boolean mine = o.getStaffId() != null && o.getStaffId().equals(operatorId);
+                if (!mine) {
+                    o.setAmount(null);
+                }
+                // 客户手机号属于敏感信息，员工（即便看自己的订单）也只返回打码后的手机号
+                String phone = o.getCustomerPhone();
+                if (phone != null && phone.length() >= 7) {
+                    o.setCustomerPhone(phone.substring(0, 3) + "****" + phone.substring(phone.length() - 4));
+                }
+            }
+        }
+        return Result.success(list);
     }
 
     @GetMapping("/{id}")
     @RequireRole({"boss", "employee"})
-    public Result<Order> findById(@PathVariable("id") Integer id) {
-        return Result.success(orderService.findById(id));
+    public Result<Order> findById(@PathVariable("id") Integer id,
+                                  @RequestAttribute("staffId") Integer operatorId,
+                                  @RequestAttribute("role") String operatorRole) {
+        Order order = orderService.findById(id);
+        // 员工能看自己的订单；也能看别人的日程，但别人的订单不返回金额和客户手机号
+        if (!"boss".equals(operatorRole)) {
+            boolean mine = order.getStaffId() != null && order.getStaffId().equals(operatorId);
+            if (!mine) {
+                order.setAmount(null);
+            }
+            String phone = order.getCustomerPhone();
+            if (phone != null && phone.length() >= 7) {
+                order.setCustomerPhone(phone.substring(0, 3) + "****" + phone.substring(phone.length() - 4));
+            }
+        }
+        return Result.success(order);
     }
 
     @PutMapping("/{id}")

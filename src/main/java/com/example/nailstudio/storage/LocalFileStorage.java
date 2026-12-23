@@ -1,6 +1,7 @@
 package com.example.nailstudio.storage;
 
 import com.example.nailstudio.exception.BusinessException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -14,11 +15,17 @@ import java.util.UUID;
 @Service
 public class LocalFileStorage implements FileStorage {
 
-    /** 上传文件保存目录（放到项目外面的固定位置） */
-    private static final Path UPLOAD_DIR = Paths.get("D:/java/NailStudio/uploads");
+    /** 上传文件保存目录，来自配置 storage.upload-dir，可用环境变量 STORAGE_UPLOAD_DIR 覆盖 */
+    private final Path uploadDir;
 
-    /** 文件对外访问的基础 URL */
-    private static final String BASE_URL = "http://localhost:8082/uploads/";
+    /** 文件对外访问的基础 URL，来自配置 storage.base-url，可用环境变量 STORAGE_BASE_URL 覆盖 */
+    private final String baseUrl;
+
+    public LocalFileStorage(@Value("${storage.upload-dir}") String uploadDir,
+                            @Value("${storage.base-url}") String baseUrl) {
+        this.uploadDir = Paths.get(uploadDir);
+        this.baseUrl = baseUrl.endsWith("/") ? baseUrl : baseUrl + "/";
+    }
 
     /** 魔数最多需要看 12 个字节（WEBP 的 "WEBP" 在偏移 8 处） */
     private static final int HEADER_LEN = 12;
@@ -43,10 +50,10 @@ public class LocalFileStorage implements FileStorage {
         String newName = UUID.randomUUID() + "." + type;
 
         try {
-            Files.createDirectories(UPLOAD_DIR);
-            Path target = UPLOAD_DIR.resolve(newName);
+            Files.createDirectories(uploadDir);
+            Path target = uploadDir.resolve(newName);
             file.transferTo(target);
-            return BASE_URL + newName;
+            return baseUrl + newName;
         } catch (IOException e) {
             throw new RuntimeException("文件保存失败", e);
         }

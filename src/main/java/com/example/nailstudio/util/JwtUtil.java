@@ -24,9 +24,9 @@ public class JwtUtil {
     }
 
     /**
-     * token 有效期：2 小时（毫秒）
+     * token 有效期：30 天（毫秒）
      */
-    private static final long EXPIRATION = 2 * 60 * 60 * 1000L;
+    private static final long EXPIRATION = 30L * 24 * 60 * 60 * 1000L;
 
     /**
      * 获取签名密钥

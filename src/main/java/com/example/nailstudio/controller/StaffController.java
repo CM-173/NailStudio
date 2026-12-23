@@ -40,11 +40,29 @@ public class StaffController {
     }
 
     /**
-     * 查询所有员工
+     * 查询所有员工（老板）
      */
     @GetMapping
     public Result<List<StaffVO>> findAll() {
         return Result.success(staffService.findAll());
+    }
+
+    /**
+     * 所有登录用户（含员工）都能调：只返回 id、name、role、status，用于显示/选择美甲师名字
+     */
+    @RequireRole({"boss", "employee"})
+    @GetMapping("/list")
+    public Result<List<StaffVO>> listForAll() {
+        List<StaffVO> safe = new java.util.ArrayList<>();
+        for (StaffVO s : staffService.findAll()) {
+            StaffVO v = new StaffVO();
+            v.setId(s.getId());
+            v.setName(s.getName());
+            v.setRole(s.getRole());
+            v.setStatus(s.getStatus());
+            safe.add(v);
+        }
+        return Result.success(safe);
     }
 
     /**

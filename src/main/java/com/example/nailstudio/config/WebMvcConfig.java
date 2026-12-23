@@ -2,20 +2,27 @@ package com.example.nailstudio.config;
 
 import com.example.nailstudio.interceptor.LoginInterceptor;
 import com.example.nailstudio.interceptor.RoleInterceptor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import java.nio.file.Paths;
 
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
 
     private final LoginInterceptor loginInterceptor;
     private final RoleInterceptor roleInterceptor;
+    private final String uploadDir;
 
-    public WebMvcConfig(LoginInterceptor loginInterceptor, RoleInterceptor roleInterceptor) {
+    public WebMvcConfig(LoginInterceptor loginInterceptor,
+                        RoleInterceptor roleInterceptor,
+                        @Value("${storage.upload-dir}") String uploadDir) {
         this.loginInterceptor = loginInterceptor;
         this.roleInterceptor = roleInterceptor;
+        this.uploadDir = uploadDir;
     }
 
     @Override
@@ -33,7 +40,12 @@ public class WebMvcConfig implements WebMvcConfigurer {
      */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        // 用 URI 形式拼成 file:/... 的形式，Windows 的 D:\ 和 Linux 的 /home 都能用
+        String location = Paths.get(uploadDir).toAbsolutePath().normalize().toUri().toString();
+        if (!location.endsWith("/")) {
+            location += "/";
+        }
         registry.addResourceHandler("/uploads/**")
-                .addResourceLocations("file:D:/java/NailStudio/uploads/");
+                .addResourceLocations(location);
     }
 }
