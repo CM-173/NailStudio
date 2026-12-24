@@ -51,7 +51,7 @@ public class AuthService {
     }
 
     /**
-     * 新密码强度要求：8～20 位，必须同时包含字母和数字，且不能是两个相同字符以上重复的简单密码。
+     * 新密码强度要求：8～20 位，必须同时包含字母和数字。
      */
     private void checkPasswordStrength(String newPassword) {
         if (newPassword == null || newPassword.length() < 8 || newPassword.length() > 20) {
@@ -61,9 +61,6 @@ public class AuthService {
         boolean hasDigit = newPassword.chars().anyMatch(Character::isDigit);
         if (!hasLetter || !hasDigit) {
             throw new BusinessException("新密码必须同时包含字母和数字");
-        }
-        if (newPassword.matches("(\\d)\\1{2,}.*") || newPassword.matches(".*(.)\\1{3,}.*")) {
-            throw new BusinessException("新密码不能连续重复太多个相同字符");
         }
     }
 
